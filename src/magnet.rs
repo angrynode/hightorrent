@@ -308,6 +308,11 @@ impl MagnetLink {
         &self.hash
     }
 
+    /// Returns the [`InfoHash`](crate::hash::InfoHash) contained in the MagnetLink as a string.
+    pub fn hash_str(&self) -> &str {
+        self.hash.as_str()
+    }
+
     /// Returns the torrent name contained in the MagnetLink. If multiple names are contained in the URL,
     /// they will all be appended. If no name is contained in the magnet link, the result of this function will be empty.
     /// However, when the `magnet_force_name` feature is enabled, the `MagnetLink` creation will have errored when the name

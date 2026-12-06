@@ -326,7 +326,11 @@ impl TorrentFile {
         })
     }
 
-    pub fn hash(&self) -> &str {
+    pub fn hash(&self) -> &InfoHash {
+        &self.hash
+    }
+
+    pub fn hash_str(&self) -> &str {
         self.hash.as_str()
     }
 
