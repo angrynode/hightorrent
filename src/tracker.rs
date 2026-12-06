@@ -59,6 +59,10 @@ impl Tracker {
     pub fn url(&self) -> &str {
         self.url.as_str()
     }
+
+    pub fn as_str(&self) -> &str {
+        self.url.as_str()
+    }
 }
 
 impl<'de> Deserialize<'de> for Tracker {
