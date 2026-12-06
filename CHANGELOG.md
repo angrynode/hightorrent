@@ -21,7 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  
 ### Added
 
-- `MagnetLink::hash_str` returns a stringy representation of the `InfoHash`
+- `MagnetLink::hash_str`/`TorrentFile::hash_str` return a stringy representation of the `InfoHash`
+- `TorrentFile::files` returns the list of files described by the torrent file
+- `Tracker::as_str` returns a stringy URL to the tracker
 
 ## Version 0.4.1 (2026-05-28)
 

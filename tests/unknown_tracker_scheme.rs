@@ -16,7 +16,7 @@ fn can_parse_no_scheme_tracker() {
         InfoHash::V1("58d8d15a4eb3bd9afabc9cee2564f78192777edb".to_string())
     );
     assert_eq!(
-        torrent.decoded.files().unwrap(),
+        torrent.files().unwrap(),
         vec!(
             TorrentContent {
                 path: PathBuf::from("text_file.txt"),
