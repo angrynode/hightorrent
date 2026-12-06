@@ -12,7 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TorrentFile::hash` now returns a typed `InfoHash` instead of a stringy
   representation; both `MagnetLink` and `TorrentFile` now have both `hash` and
   `hash_str` methods with the same signature
-
+- `TorrentFileError` no longer implements `Clone` and `PartialEq`, so
+  `TorrentFileError::InvalidBencode` and `TorrentFileError::InvalidTorrent` now
+  contain an actual `bt_bencode::Error`
+- when an hybrid/v2 torrent doesn't contain a `file_tree` field, `TorrentFile::from_slice`
+  now returns `TorrentFileError::NotATorrentV2MissingFiles` instead of an
+  `InvalidTorrent` variant
+ 
 ### Added
 
 - `MagnetLink::hash_str` returns a stringy representation of the `InfoHash`

@@ -18,12 +18,12 @@ use crate::{
 };
 
 /// Error occurred during parsing a [`TorrentFile`](crate::torrent_file::TorrentFile).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug)]
 pub enum TorrentFileError {
     NoNameFound,
-    // TODO: bt_bencode::Error is not PartialEq so we store error as String
-    InvalidBencode { reason: String },
-    NotATorrent { reason: String },
+    InvalidBencode { reason: bt_bencode::Error },
+    NotATorrent { reason: bt_bencode::Error },
+    NotATorrentV2MissingFiles,
     WrongVersion { version: u64 },
     InvalidHash { source: InfoHashError },
     InvalidContentPath { path: String },
@@ -40,6 +40,9 @@ impl std::fmt::Display for TorrentFileError {
                 f,
                 "Valid bencode, but does not seem to be a torrent ({reason})"
             ),
+            TorrentFileError::NotATorrentV2MissingFiles => {
+                write!(f, "Torrentv2 without 'file_tree' field",)
+            }
             TorrentFileError::WrongVersion { version } => write!(
                 f,
                 "Wrong torrent version: {version}, only v1 and v2 are supported)"
@@ -61,14 +64,6 @@ impl std::fmt::Display for TorrentFileError {
 impl From<InfoHashError> for TorrentFileError {
     fn from(e: InfoHashError) -> TorrentFileError {
         TorrentFileError::InvalidHash { source: e }
-    }
-}
-
-impl From<bt_bencode::Error> for TorrentFileError {
-    fn from(e: bt_bencode::Error) -> TorrentFileError {
-        TorrentFileError::InvalidBencode {
-            reason: e.to_string(),
-        }
     }
 }
 
@@ -270,13 +265,8 @@ impl TorrentFile {
 
     /// Deserialize (parse) from a .torrent file byte slice
     pub fn from_slice(s: &[u8]) -> Result<TorrentFile, TorrentFileError> {
-        let torrent: DecodedTorrent = bt_bencode::from_slice(s).map_err(|e| {
-            // We store a stringy representation of the error because bt_encode::Error
-            // is not PartialEq
-            TorrentFileError::NotATorrent {
-                reason: e.to_string(),
-            }
-        })?;
+        let torrent: DecodedTorrent =
+            bt_bencode::from_slice(s).map_err(|e| TorrentFileError::NotATorrent { reason: e })?;
 
         // We just deserialized successfully so this is a safe unwrap
         // Unless we added an Option/HashMap and forgot to skip serialization when empty
@@ -306,9 +296,7 @@ impl TorrentFile {
                         hash
                     }
                 } else {
-                    return Err(TorrentFileError::NotATorrent {
-                        reason: "Torrentv2 without 'file_tree' field".to_string(),
-                    });
+                    return Err(TorrentFileError::NotATorrentV2MissingFiles);
                 }
             }
             _ => {
@@ -466,6 +454,8 @@ impl sea_orm::sea_query::Nullable for TorrentFile {
 mod tests {
     use super::*;
 
+    use std::assert_matches;
+
     #[test]
     fn can_read_torrent_v1_multifile() {
         let slice = std::fs::read("tests/bittorrent-v1-emma-goldman.torrent").unwrap();
@@ -491,11 +481,11 @@ mod tests {
         let res = TorrentFile::from_slice(&slice);
         println!("{:?}", res);
         assert!(res.is_err());
-        assert_eq!(
+        assert_matches!(
             res.unwrap_err(),
             TorrentFileError::NotATorrent {
-                reason: "Invalid scheme: tracker.publicbt.com".to_string()
-            },
+                reason,
+            } if reason.to_string() == "Invalid scheme: tracker.publicbt.com".to_string(),
         );
     }
 
@@ -511,11 +501,11 @@ mod tests {
             torrent.hash,
             InfoHash::V1("9e1111f1ee4966f7d06d398f1d58e00ad150657a".to_string())
         );
-        assert_eq!(
+        assert_matches!(
             torrent.decoded.files().unwrap_err(),
             TorrentFileError::InvalidContentPath {
-                path: "..".to_string()
-            },
+                path,
+            } if path == "..".to_string(),
         );
     }
 
