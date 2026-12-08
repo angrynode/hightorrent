@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## UNRELEASED (YYYY-MM-DD)
 
+## Version 0.5.0 (2026-12-08)
+
 ### Breaking
 
 - `TorrentFile::hash` now returns a typed `InfoHash` instead of a stringy
